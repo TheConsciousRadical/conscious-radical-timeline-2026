@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before the Bible — An Interactive Chronology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1A1A;
+    --cream:#F5F0EB;
+    --green:#2C3E3A;
+    --green-deep:#1E2B27;
+    --gold:#C9A96E;
+    --gold-bright:#E6C684;
+    --charcoal:#2A2520;
+    --slate:#2D3542;
+    /* era accents */
+    --c-cosmic:#7FA0C2;
+    --c-drafts:#C9A96E;
+    --c-mythic:#A99A88;
+    --c-record:#86AC93;
+    --c-erasure:#C57E5B;
+    --c-recovery:#E6C684;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:radial-gradient(120% 90% at 50% -10%, #34473F 0%, var(--green) 38%, var(--green-deep) 100%);
+    color:var(--cream);
+    font-family:'Poppins',sans-serif;font-weight:300;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{ /* grain */
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:48px 20px 120px;}
+
+  /* ---------- header ---------- */
+  header{text-align:center;margin-bottom:14px;}
+  .mark{margin:0 auto 22px;width:96px;height:38px;display:block;}
+  h1{
+    font-family:'Lora',serif;font-weight:500;
+    font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:.5px;
+    color:var(--cream);
+  }
+  h1 em{font-style:italic;color:var(--gold);}
+  .tagline{
+    margin-top:16px;font-size:11px;letter-spacing:3.5px;text-transform:uppercase;
+    color:var(--gold);font-weight:300;
+  }
+  .lede{
+    max-width:620px;margin:26px auto 0;font-family:'Lora',serif;font-weight:400;
+    font-size:clamp(15px,2.2vw,18px);line-height:1.7;color:rgba(245,240,235,.82);text-align:center;
+  }
+
+  /* ---------- control panel ---------- */
+  .panel{
+    margin:40px auto 14px;max-width:760px;
+    border:1px solid rgba(201,169,110,.28);border-radius:4px;
+    background:rgba(30,43,39,.55);backdrop-filter:blur(4px);
+    padding:22px 22px 18px;
+  }
+  .panel-row + .panel-row{margin-top:18px;border-top:1px solid rgba(201,169,110,.14);padding-top:18px;}
+  .panel-label{
+    font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(245,240,235,.5);
+    margin-bottom:11px;
+  }
+
+  /* big switch */
+  .verify{display:flex;align-items:center;gap:16px;cursor:pointer;user-select:none;}
+  .switch{
+    position:relative;width:54px;height:28px;border-radius:30px;flex:0 0 auto;
+    background:rgba(245,240,235,.14);border:1px solid rgba(245,240,235,.2);transition:.35s;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+    background:var(--cream);transition:.35s cubic-bezier(.6,.2,.1,1);
+  }
+  .verify.on .switch{background:var(--gold);border-color:var(--gold);}
+  .verify.on .switch::after{transform:translateX(26px);background:var(--green-deep);}
+  .verify-txt b{font-family:'Lora',serif;font-weight:500;font-size:16px;color:var(--cream);display:block;}
+  .verify-txt span{font-size:12px;color:rgba(245,240,235,.55);}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    font-family:'Poppins';font-weight:300;font-size:11px;letter-spacing:.6px;
+    padding:6px 13px;border-radius:30px;cursor:pointer;transition:.25s;
+    background:transparent;color:rgba(245,240,235,.7);
+    border:1px solid rgba(245,240,235,.22);
+  }
+  .chip:hover{border-color:var(--gold);color:var(--cream);}
+  .chip.active{background:var(--gold);color:var(--green-deep);border-color:var(--gold);font-weight:400;}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle;}
+
+  .thread-btns{display:flex;flex-wrap:wrap;gap:10px;}
+  .tbtn{
+    font-family:'Lora',serif;font-style:italic;font-size:14px;
+    padding:7px 16px;border-radius:3px;cursor:pointer;transition:.25s;
+    background:transparent;color:rgba(245,240,235,.78);border:1px solid rgba(245,240,235,.22);
+  }
+  .tbtn:hover{color:var(--cream);}
+  .tbtn[data-thread="feminine"].active{background:rgba(201,169,110,.18);border-color:var(--gold);color:var(--gold-bright);}
+  .tbtn[data-thread="dualist"].active{background:rgba(127,160,194,.18);border-color:var(--c-cosmic);color:#A9C4DD;}
+
+  /* counter */
+  .counter{
+    text-align:center;margin:8px auto 26px;max-width:760px;
+    font-family:'Lora',serif;font-style:italic;font-size:14px;color:var(--gold);min-height:22px;
+    transition:.3s;
+  }
+  .counter b{font-style:normal;color:var(--cream);}
+
+  /* ---------- timeline ---------- */
+  .timeline{position:relative;padding-left:34px;}
+  .timeline::before{
+    content:"";position:absolute;left:9px;top:6px;bottom:6px;width:1px;
+    background:linear-gradient(var(--gold),rgba(201,169,110,.15));
+  }
+  .item{
+    position:relative;margin-bottom:30px;
+    opacity:0;transform:translateY(14px);
+    animation:rise .6s forwards;
+    transition:opacity .45s ease, transform .45s ease, filter .45s ease;
+  }
+  @keyframes rise{to{opacity:1;transform:translateY(0);}}
+  .item .node{
+    position:absolute;left:-30px;top:5px;width:13px;height:13px;border-radius:50%;
+    background:var(--green-deep);border:2px solid var(--accent,var(--gold));
+    box-shadow:0 0 0 4px rgba(30,43,39,.9);
+  }
+  .item .yr{
+    font-family:'Lora',serif;font-weight:500;font-size:15px;color:var(--accent,var(--gold));
+    letter-spacing:.3px;
+  }
+  .item .meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:3px 0 5px;}
+  .tag{
+    font-size:8.5px;letter-spacing:1.6px;text-transform:uppercase;
+    padding:2px 7px;border-radius:2px;border:1px solid var(--accent,var(--gold));
+    color:var(--accent,var(--gold));font-weight:400;
+  }
+  .trad{
+    font-size:8.5px;letter-spacing:1.4px;text-transform:uppercase;
+    padding:2px 7px;border-radius:2px;color:rgba(245,240,235,.55);
+    border:1px dashed rgba(245,240,235,.3);
+  }
+  .item h3{font-family:'Lora',serif;font-weight:600;font-size:17px;color:var(--cream);line-height:1.25;}
+  .item p{font-size:13.5px;line-height:1.6;color:rgba(245,240,235,.74);margin-top:5px;max-width:640px;font-weight:300;}
+
+  /* states */
+  .item.hidden{display:none;}
+  .dimmed .item:not(.glow){opacity:.16;filter:saturate(.3);}
+  .item.glow{transform:translateY(0);}
+  .item.glow .node{box-shadow:0 0 0 4px rgba(30,43,39,.9),0 0 14px 2px var(--accent,var(--gold));}
+  .item.glow h3{color:var(--gold-bright);}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:7px 18px;justify-content:center;margin:30px auto 0;max-width:760px;}
+  .legend span{font-size:10.5px;letter-spacing:.5px;color:rgba(245,240,235,.6);display:flex;align-items:center;gap:7px;}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  footer{text-align:center;margin-top:64px;color:rgba(201,169,110,.55);}
+  footer .inf{display:block;margin:0 auto 16px;width:52px;opacity:.6;}
+  footer .cta{font-family:'Lora',serif;font-style:italic;font-size:clamp(15px,2.4vw,18px);line-height:1.6;color:rgba(245,240,235,.9);max-width:500px;margin:0 auto 20px;}
+  footer .links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:26px;}
+  footer .links a{
+    font-family:'Poppins',sans-serif;font-weight:400;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--gold);text-decoration:none;padding:11px 22px;border:1px solid rgba(201,169,110,.5);border-radius:3px;
+    transition:.25s;
+  }
+  footer .links a:hover{background:var(--gold);color:var(--green-deep);border-color:var(--gold);}
+  footer .sig{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(201,169,110,.55);}
+
+  @media(max-width:560px){
+    .verify-txt b{font-size:15px;}
+    .panel{padding:18px 15px;}
+    .item p{font-size:13px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="mark" viewBox="0 0 100 40" aria-hidden="true">
+      <path d="M22 20 C22 9, 39 9, 50 20 C61 31, 78 31, 78 20 C78 9, 61 9, 50 20 C39 31, 22 31, 22 20 Z" fill="none" stroke="rgba(201,169,110,.35)" stroke-width="1.6" transform="translate(8,0)"/>
+      <path d="M22 20 C22 9, 39 9, 50 20 C61 31, 78 31, 78 20 C78 9, 61 9, 50 20 C39 31, 22 31, 22 20 Z" fill="none" stroke="var(--gold)" stroke-width="1.8"/>
+    </svg>
+    <h1>Before the Bible<br><em>a working chronology</em></h1>
+    <div class="tagline">Think Deeper · Live Wider · Question Everything</div>
+    <p class="lede">Texts, figures and events on the clocks they actually run on. One the scripture keeps on itself, one history can verify, and behind both, the clock of deep time. Pull the lever below and watch what survives.</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-row">
+      <div class="panel-label">The lever</div>
+      <div class="verify" id="verifyToggle" role="switch" aria-checked="false" tabindex="0">
+        <div class="switch"></div>
+        <div class="verify-txt">
+          <b>Show only what science can verify</b>
+          <span>Hide every date that comes from scripture counting up its own genealogies</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel-row">
+      <div class="panel-label">The clocks</div>
+      <div class="chips" id="eraChips">
+        <button class="chip active" data-era="all">All</button>
+        <button class="chip" data-era="cosmic"><i class="dot" style="background:var(--c-cosmic)"></i>The cosmic clock</button>
+        <button class="chip" data-era="drafts"><i class="dot" style="background:var(--c-drafts)"></i>Drafts beneath Genesis</button>
+        <button class="chip" data-era="mythic"><i class="dot" style="background:var(--c-mythic)"></i>Mythic time</button>
+        <button class="chip" data-era="record"><i class="dot" style="background:var(--c-record)"></i>Recorded history</button>
+        <button class="chip" data-era="erasure"><i class="dot" style="background:var(--c-erasure)"></i>The erasure</button>
+        <button class="chip" data-era="recovery"><i class="dot" style="background:var(--c-recovery)"></i>The recovery</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <div class="panel-label">Follow a thread</div>
+      <div class="thread-btns" id="threadBtns">
+        <button class="tbtn" data-thread="feminine">the buried feminine</button>
+        <button class="tbtn" data-thread="dualist">the dualist stream</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="counter" id="counter"></div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="legend">
+    <span><i style="background:var(--c-cosmic)"></i>Cosmic / deep time</span>
+    <span><i style="background:var(--c-drafts)"></i>Drafts beneath Genesis</span>
+    <span><i style="background:var(--c-mythic)"></i>Mythic time</span>
+    <span><i style="background:var(--c-record)"></i>Recorded history</span>
+    <span><i style="background:var(--c-erasure)"></i>The erasure</span>
+    <span><i style="background:var(--c-recovery)"></i>The recovery</span>
+  </div>
+
+  <footer>
+    <svg class="inf" viewBox="0 0 100 40"><path d="M22 20 C22 9, 39 9, 50 20 C61 31, 78 31, 78 20 C78 9, 61 9, 50 20 C39 31, 22 31, 22 20 Z" fill="none" stroke="var(--gold)" stroke-width="1.6"/></svg>
+    <div class="cta">This is one thread from a much larger body of work. Explore the rest at The Conscious Radical.</div>
+    <div class="links">
+      <a href="https://substack.com/@clairesalerno" target="_blank" rel="noopener">Read on Substack</a>
+      <a href="https://www.youtube.com/@TheConsciousRadical" target="_blank" rel="noopener">Watch on YouTube</a>
+    </div>
+    <div class="sig">The Conscious Radical · Your thinking belongs to you</div>
+  </footer>
+</div>
+
+<script>
+const ERA_COLOR = {
+  cosmic:'var(--c-cosmic)', drafts:'var(--c-drafts)', mythic:'var(--c-mythic)',
+  record:'var(--c-record)', erasure:'var(--c-erasure)', recovery:'var(--c-recovery)'
+};
+
+// sort = numeric year (BCE negative). verified=false => traditional/scriptural.
+const DATA = [
+  {s:-13.8e9, d:'13.8 billion BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'The Big Bang', b:'The beginning of space, time and matter.'},
+  {s:-4.54e9, d:'4.54 billion BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'Earth forms', b:'Fixed by radiometric dating. Roughly three-quarters of a million times older than scripture says.'},
+  {s:-3.6e9, d:'3.6 billion BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'The oldest life', b:'Single-celled microbes, the first firm evidence of life.'},
+  {s:-538e6, d:'538 million BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'The Cambrian explosion', b:'Complex animal life appears in the fossil record.'},
+  {s:-230e6, d:'230 million BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'First dinosaurs', b:'And the first mouse-sized mammals beside them. A 6,000-year creation has no room for any of this.'},
+  {s:-66e6, d:'66 million BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'The asteroid', b:'An impact near the Yucatán ends the dinosaurs. Mammals inherit the gap.'},
+  {s:-300000, d:'300,000 BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'Homo sapiens', b:'Our species appears in Africa.'},
+  {s:-9700, d:'c. 9700 BCE', era:'cosmic', tag:'Deep time', v:true, t:[], h:'The last Ice Age ends', b:'Agriculture, towns and, eventually, writing follow.'},
+
+  {s:-4004, d:'c. 4004 BCE', era:'mythic', tag:'Event', v:false, t:[], h:'Creation / Adam', b:"Ussher's figure. The Hebrew calendar says 3761; the Septuagint says ~5500. The disagreement alone marks it as a construct."},
+  {s:-3300, d:'c. 3400–3200 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'Writing is invented', b:'Sumerian proto-cuneiform and Egyptian hieroglyphs. Already older than the Flood is supposed to be.'},
+  {s:-3200, d:'c. 3380–3000 BCE', era:'mythic', tag:'Figure', v:false, t:[], h:'Enoch', b:'Seventh from Adam, said to live 365 years before being "taken." His book is written ~3,000 years later.'},
+  {s:-3000, d:'from c. 3000 BCE', era:'drafts', tag:'Figure', v:true, t:['feminine'], h:'Inanna / Ishtar', b:'Queen of heaven. Strips through seven gates, dies, hangs as a corpse, returns — descent and return a thousand years before the Gospels.'},
+  {s:-2400, d:'c. 2400 BCE on', era:'drafts', tag:'Figure', v:true, t:['feminine'], h:'Isis and Osiris', b:'Osiris murdered and revived; Isis nursing Horus becomes the template Christian art reuses for the Madonna and child.'},
+  {s:-2350, d:'c. 2400–2300 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'The Pyramid Texts', b:'The oldest substantial body of religious writing known.'},
+  {s:-2300, d:'c. 2300 BCE', era:'drafts', tag:'Figure', v:true, t:['feminine'], h:'Enheduanna', b:'The first author in human history known by name is a woman, writing hymns to a goddess.'},
+  {s:-2348, d:'c. 2348 BCE', era:'mythic', tag:'Event', v:false, t:[], h:"Noah's Flood", b:'The story already existed in Mesopotamian literature centuries earlier. (See the cosmic clock for the real floods behind it.)'},
+  {s:-2100, d:'c. 2100 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'The Gilgamesh poems', b:'Its flood tablet has the ark, the animals and the released bird. Genesis is the retelling.'},
+  {s:-2075, d:'c. 2100–2050 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'Code of Ur-Nammu', b:'The oldest surviving law code, a millennium before any dating of Moses.'},
+  {s:-1950, d:'c. 2000–1900 BCE', era:'mythic', tag:'Figure', v:false, t:[], h:'Abraham', b:'No external evidence; most scholars treat the patriarchs as literary. His traditional dates are arithmetic patched onto other arithmetic.'},
+  {s:-1754, d:'c. 1754 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'Code of Hammurabi', b:'"An eye for an eye," centuries before Mosaic law.'},
+  {s:-1340, d:'c. 1353–1336 BCE', era:'drafts', tag:'Figure', v:true, t:[], h:'Akhenaten', b:'A pharaoh imposes one solar god. His Great Hymn shares language with Psalm 104. Monotheism has an Egyptian draft.'},
+  {s:-1350, d:'c. 1446 or 1250 BCE', era:'mythic', tag:'Figure', v:false, t:[], h:'Moses and the Exodus', b:'Two competing scriptural datings. The Exodus as described has little archaeological support.'},
+  {s:-1350, d:'c. 1500–1200 BCE', era:'drafts', tag:'Text', v:true, t:[], h:'The Rigveda', b:'Composed orally, written down far later.'},
+  {s:-1200, d:'c. 1500–1000 BCE', era:'record', tag:'Figure', v:true, t:['dualist'], h:'Zarathustra', b:'His dualism and end-times framework feed Second Temple Judaism, then Christianity, then the Gnostics. Date heavily contested.'},
+  {s:-1000, d:'c. 1010–970 BCE', era:'record', tag:'Figure', v:true, t:[], h:'King David', b:'The Tel Dan stele names the "House of David" — one of the first scriptural figures with any external trace.'},
+  {s:-800, d:'c. 800 BCE', era:'record', tag:'Figure', v:true, t:['feminine'], h:'Asherah', b:'Inscriptions invoke "Yahweh and his Asherah." The goddess-consort is then written out of the Temple. The erasure begins inside the Bible.'},
+  {s:-725, d:'c. 750–700 BCE', era:'record', tag:'Text', v:true, t:[], h:"Homer's epics", b:'The Iliad and the Odyssey.'},
+  {s:-586, d:'587/586 BCE', era:'record', tag:'Event', v:true, t:[], h:'Fall of the First Temple', b:'Historically firm. The hinge where biblical narrative locks onto real chronology — and when much of the Bible was written down.'},
+  {s:-550, d:'traditionally 6th c. BCE', era:'record', tag:'Figure', v:false, t:['dualist'], h:'Laozi', b:'Credited with the Tao Te Ching. Possibly legendary or a composite.'},
+  {s:-500, d:'c. 6th–5th c. BCE', era:'record', tag:'Text', v:true, t:[], h:'The Torah takes form', b:'The quiet bombshell: the book that dates creation to 4004 BCE was assembled over 3,000 years after the date it assigns to the beginning of the world.'},
+  {s:-480, d:'c. 480–400 BCE', era:'record', tag:'Figure', v:true, t:[], h:'The Buddha', b:'Traditional dates 563–483, but much current scholarship places his death nearer 400 BCE.'},
+  {s:-525, d:'551–479 BCE', era:'record', tag:'Figure', v:true, t:[], h:'Confucius', b:'Well attested.'},
+  {s:-400, d:'c. 428–348 BCE', era:'record', tag:'Figure', v:true, t:['dualist'], h:'Plato', b:'His demiurge, the craftsman who shapes the world, is borrowed by the Gnostics and turned into the blind false god who builds the prison.'},
+  {s:-250, d:'c. 300–200 BCE', era:'record', tag:'Text', v:true, t:[], h:'The Book of Enoch', b:'The excluded witness, composed here; its oldest fragments turn up among the Dead Sea Scrolls.'},
+  {s:-200, d:'c. 250 BCE – 68 CE', era:'record', tag:'Text', v:true, t:[], h:'The Dead Sea Scrolls', b:'Copied across this span. A 2025 AI study pushed the oldest toward 200 BCE.'},
+
+  {s:-2, d:'c. 4 BCE – 30/33 CE', era:'record', tag:'Figure', v:true, t:[], h:'Jesus of Nazareth', b:'Born before Herod\'s death in 4 BCE; crucifixion dated to 30 or 33 CE.'},
+  {s:55, d:'c. 50–60 CE', era:'record', tag:'Figure', v:true, t:[], h:'Paul of Tarsus', b:'His letters are the earliest Christian writings, predating the Gospels.'},
+  {s:70, d:'70 CE', era:'record', tag:'Event', v:true, t:[], h:'Fall of the Second Temple', b:'Historically attested.'},
+  {s:85, d:'c. 65–110 CE', era:'record', tag:'Text', v:true, t:[], h:'The four Gospels', b:'Written decades after the events they describe.'},
+  {s:150, d:'c. 2nd c. CE', era:'record', tag:'Text', v:true, t:['feminine','dualist'], h:'The Gnostic gospels', b:'Thomas, Mary, Philip, the Apocryphon of John. The Christianity that lost. Most stay lost until the modern digs.'},
+  {s:180, d:'c. 180 CE', era:'record', tag:'Text', v:true, t:['dualist'], h:'Irenaeus, Against Heresies', b:'Orthodoxy defines itself by naming what it is not — and accidentally preserves the texts it wants gone.'},
+  {s:250, d:'c. 216–277 CE', era:'record', tag:'Figure', v:true, t:['dualist'], h:'Mani', b:'The missing trunk of the dualist tree. A religion of light synthesising Zoroaster, Christ and Buddha, spread Rome to China, then ruthlessly suppressed.'},
+
+  {s:313, d:'313 CE', era:'erasure', tag:'Event', v:true, t:[], h:'Edict of Milan', b:'Constantine legalises Christianity. The persecuted faith becomes the state\'s faith.'},
+  {s:325, d:'325 CE', era:'erasure', tag:'Event', v:true, t:[], h:'Council of Nicaea', b:'Doctrine defined, and with it, heresy. The in-group requires an out-group.'},
+  {s:367, d:'367 CE', era:'erasure', tag:'Text', v:true, t:[], h:"Athanasius's canon", b:'The 27 books listed for the first time in their modern form. The boundary of scripture becomes a fence with a guard.'},
+  {s:380, d:'c. 367–400 CE', era:'erasure', tag:'Event', v:true, t:['dualist'], h:'Nag Hammadi buried', b:'Monks hide the banned books in a jar in the desert. They stay there 1,600 years.'},
+  {s:385, d:'385 CE', era:'erasure', tag:'Event', v:true, t:[], h:'Priscillian executed', b:'The first person put to death for heresy by Christian authority. The precedent is set.'},
+  {s:396, d:'396 CE', era:'erasure', tag:'Event', v:true, t:['feminine'], h:'Eleusis destroyed', b:'The Mysteries of Demeter and Persephone end after nearly two millennia.'},
+  {s:415, d:'415 CE', era:'erasure', tag:'Figure', v:true, t:['feminine'], h:'Hypatia murdered', b:'The philosopher killed by a mob. Reason and the feminine going under together as the new order hardened.'},
+  {s:536, d:'c. 535–537 CE', era:'erasure', tag:'Event', v:true, t:['feminine'], h:'Philae closed', b:'The last temple of Isis is shut by Justinian. The divine mother goes silent for the first time in 3,000 years.'},
+  {s:950, d:'c. 10th c. CE', era:'erasure', tag:'Figure', v:true, t:['dualist'], h:'The Bogomils', b:'A dualist movement in Bulgaria carries the Gnostic and Manichaean stream toward Western Europe.'},
+  {s:1209, d:'1209 CE', era:'erasure', tag:'Event', v:true, t:['dualist'], h:'The Albigensian Crusade', b:'The first crusade called to destroy fellow Christians. At Béziers, the whole town is put to the sword.'},
+  {s:1244, d:'March 1244 CE', era:'erasure', tag:'Event', v:true, t:['dualist'], h:'Montségur falls', b:'Over 200 Cathar Perfecti refuse to recant and are burned at the foot of the mountain.'},
+  {s:1321, d:'1321 CE', era:'erasure', tag:'Event', v:true, t:['dualist'], h:'The last Cathar', b:'Guillaume Bélibaste is burned. The Western Gnostic stream is, for now, extinguished by fire and record-keeping.'},
+
+  {s:1440, d:'c. 1440', era:'recovery', tag:'Discovery', v:true, t:[], h:'Gutenberg', b:'For a thousand years the Church controlled the copy. The press ends that. Soon there are more books than any authority can collect back in.'},
+  {s:1452, d:'1452–1519', era:'recovery', tag:'Discovery', v:true, t:[], h:'Leonardo da Vinci', b:'The emblem of looking for yourself instead of taking the authorised account.'},
+  {s:1492, d:'1492', era:'recovery', tag:'Event', v:true, t:[], h:'Europe "discovers" the Americas', b:'A word told from one side. People had lived there 15,000+ years; the Norse arrived 471 years earlier (below). What 1492 begins is an erasure.'},
+  {s:1021, d:'1021 CE', era:'recovery', tag:'Discovery', v:true, t:[], h:'The Norse in America', b:'Pinned to the exact year by a 993 solar-storm spike in the tree rings — the same kind of cosmic clock that re-read the scrolls.'},
+  {s:1517, d:'1517–1534', era:'recovery', tag:'Event', v:true, t:[], h:'The Reformation', b:'The press loosened the copy; this loosens the reading. Tyndale burns in 1536, but the book no longer dies with the translator.'},
+  {s:1543, d:'1543', era:'recovery', tag:'Discovery', v:true, t:[], h:'Copernicus', b:'Moves the Earth out of the centre of creation.'},
+  {s:1610, d:'1609–1610', era:'recovery', tag:'Discovery', v:true, t:[], h:'Galileo', b:'A telescope finds moons round Jupiter and the Milky Way dissolving into stars. The heavens stop being perfect and fixed.'},
+  {s:1769, d:'1769', era:'recovery', tag:'Discovery', v:true, t:['dualist'], h:'The Bruce Codex', b:'A Gnostic book carried out of Egypt. The recovery of the buried library begins, two centuries before Nag Hammadi.'},
+  {s:1785, d:'1785', era:'recovery', tag:'Discovery', v:true, t:['feminine','dualist'], h:'The Askew Codex', b:'The Pistis Sophia, so full of Mary Magdalene\'s questions it could be called "The Questions of Mary." The first books back are about the women.'},
+  {s:1822, d:'1822', era:'recovery', tag:'Discovery', v:true, t:[], h:'Hieroglyphs deciphered', b:'Champollion makes Isis, Osiris and the Pyramid Texts readable again after fourteen centuries.'},
+  {s:1872, d:'1872', era:'recovery', tag:'Discovery', v:true, t:[], h:'The Babylonian flood found', b:'George Smith reads a cuneiform tablet and finds the flood with its ark and bird — proof Genesis sits on an older draft.'},
+  {s:1896, d:'1896 (pub. 1955)', era:'recovery', tag:'Text', v:true, t:['feminine'], h:'The Berlin Codex', b:'Carries the Gospel of Mary. Found, then buried again by war and neglect for sixty years.'},
+  {s:1945, d:'December 1945', era:'recovery', tag:'Event', v:true, t:['dualist'], h:'Nag Hammadi unearthed', b:'A farmer breaks open a jar. The library the monks buried in 367 comes back up. The Christianity that lost is legible again.'},
+  {s:1947, d:'1947', era:'recovery', tag:'Event', v:true, t:[], h:'The Dead Sea Scrolls found', b:'The other buried library surfaces, with fragments of Enoch among it.'},
+  {s:1952, d:'1952', era:'recovery', tag:'Figure', v:true, t:['feminine','dualist'], h:'The Jung Codex', b:'A Nag Hammadi book ends up bearing Jung\'s name. He reads the demiurge as the ego and Sophia as the exiled wisdom the psyche still needs.'},
+  {s:1969, d:'1969 / 2016', era:'recovery', tag:'Event', v:true, t:['feminine'], h:'Mary Magdalene restored', b:'Rome drops the prostitute slander, then names her Apostle of the Apostles. The institution reverses its own burial, sixteen centuries late.'},
+  {s:1979, d:'1979', era:'recovery', tag:'Text', v:true, t:[], h:'Pagels, The Gnostic Gospels', b:'Turns the buried library into a public argument about orthodoxy and power.'},
+  {s:1956, d:'1956', era:'recovery', tag:'Discovery', v:true, t:[], h:'The Earth\'s true age', b:'Clair Patterson fixes it at 4.55 billion years. The 6,000-year reckoning is finished as a scientific claim.'},
+  {s:2006, d:'2006', era:'recovery', tag:'Text', v:true, t:[], h:'The Gospel of Judas', b:'Restored and published. The arch-traitor recast as the one who understood. The recovery is still turning up drafts.'},
+  {s:2025, d:'June 2025', era:'recovery', tag:'Event', v:true, t:[], h:'The scrolls re-dated by "Enoch"', b:'An AI named for the excluded witness reads the ink and proves the scrolls older than the tradition admitted.'},
+];
+
+DATA.sort((a,b)=>a.s-b.s);
+
+const tl = document.getElementById('timeline');
+const counter = document.getElementById('counter');
+let state = { verified:false, era:'all', thread:null };
+
+function build(){
+  tl.innerHTML='';
+  DATA.forEach((e,i)=>{
+    const el=document.createElement('div');
+    el.className='item';
+    el.style.setProperty('--accent', ERA_COLOR[e.era]);
+    el.style.animationDelay=(Math.min(i,18)*0.045)+'s';
+    el.dataset.era=e.era; el.dataset.v=e.v; el.dataset.threads=e.t.join(',');
+    el.innerHTML=`
+      <span class="node"></span>
+      <div class="yr">${e.d}</div>
+      <div class="meta">
+        <span class="tag">${e.tag}</span>
+        ${e.v?'':'<span class="trad">Traditional date</span>'}
+      </div>
+      <h3>${e.h}</h3>
+      <p>${e.b}</p>`;
+    tl.appendChild(el);
+  });
+  apply();
+}
+
+function apply(){
+  const items=[...tl.children];
+  let shown=0, vanished=0;
+  items.forEach(el=>{
+    const okEra = state.era==='all' || el.dataset.era===state.era;
+    const okVer = !state.verified || el.dataset.v==='true';
+    const visible = okEra && okVer;
+    el.classList.toggle('hidden', !visible);
+    if(visible) shown++;
+    if(state.verified && el.dataset.v==='false') vanished++;
+    // thread glow
+    el.classList.remove('glow');
+    if(state.thread && (el.dataset.threads||'').split(',').includes(state.thread) && visible){
+      el.classList.add('glow');
+    }
+  });
+  tl.classList.toggle('dimmed', !!state.thread);
+
+  // counter messaging
+  if(state.thread){
+    const names={feminine:'the buried feminine',dualist:'the dualist stream'};
+    const n=items.filter(el=>!el.classList.contains('hidden')&&el.classList.contains('glow')).length;
+    counter.innerHTML=`Following <b>${names[state.thread]}</b> — ${n} moments lit across the whole span.`;
+  } else if(state.verified){
+    counter.innerHTML=`<b>${shown}</b> entries remain. <b>${vanished}</b> just vanished — every date scripture generated about its own past.`;
+  } else {
+    counter.innerHTML=`<b>${shown}</b> moments, four clocks, one buried thread.`;
+  }
+}
+
+// verified switch
+const vt=document.getElementById('verifyToggle');
+function toggleVerify(){
+  state.verified=!state.verified;
+  vt.classList.toggle('on',state.verified);
+  vt.setAttribute('aria-checked',state.verified);
+  apply();
+}
+vt.addEventListener('click',toggleVerify);
+vt.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleVerify();}});
+
+// era chips
+document.getElementById('eraChips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  document.querySelectorAll('#eraChips .chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active'); state.era=b.dataset.era; apply();
+});
+
+// thread buttons
+document.getElementById('threadBtns').addEventListener('click',e=>{
+  const b=e.target.closest('.tbtn'); if(!b)return;
+  const th=b.dataset.thread;
+  if(state.thread===th){ state.thread=null; b.classList.remove('active'); }
+  else{
+    state.thread=th;
+    document.querySelectorAll('#threadBtns .tbtn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+  }
+  apply();
+});
+
+build();
+</script>
+</body>
+</html>
